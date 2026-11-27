@@ -21,8 +21,12 @@ does not do:
 3. **"Everything is rebindable in keymap.conf" is overstated.** Ctrl+` (quick terminal) and
    Ctrl+= / Ctrl+- / Ctrl+0 (font zoom) are handled in `Program.Input.cs` (~lines 989-1000), *before*
    the keymap chord lookup (~line 1031), so a `map` line for those never fires.
+4. **`agwintermctl keymap reload` reports no diagnostics.** The agent skill text says it re-parses
+   keymap.conf and "reports diagnostics", but `KeymapReload` in `Program.ControlHost.cs` posts
+   `ReloadKeymap` to the UI thread and returns the fixed string `keymap reload requested`, so a bad
+   `map` line is not visible from the CLI. Measured 2026-11-27 on 0.20.13.
 
-All three still held when re-checked against 0.20.13 on 2026-10-01. For item 1, matching the keys
+Items 1-3 still held when re-checked against 0.20.13 on 2026-10-01. For item 1, matching the keys
 `TerminalConfig`'s parse switch accepts against the text of `AgentSkill.SkillMarkdown` found 63 keys
 parsed and 22 named, so 41 are absent — `bell` has since been added, the rest of the list above has
 not. `Settings.cs` still offers only the "Compact toolbar" toggle, and `Program.Input.cs` still
