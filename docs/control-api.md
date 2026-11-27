@@ -371,7 +371,9 @@ survive each other (renaming does not clear the context).
 the display name below. A name beside `--clear` is refused as two sources for one field, and the reply
 is `{session, name:null}`. Every other per-session write already had a release — `session context
 --clear`, `session status idle`, `session restore none`, `session bind none`, `restore clear` — and a
-rename was the one that could not be undone, so a name set once outlived whatever set it.
+rename was the one that could not be undone, so a name set once outlived whatever set it. Committing
+the sidebar's inline rename box empty on a session row does the same clear; on a workspace row an
+empty commit changes nothing.
 
 A caller detecting support sends `{"cmd":"session.rename","args":{"clear":true}}` and reads the reply:
 this build answers `{session, name:null}`, while a build without the flag refuses with the blank-name

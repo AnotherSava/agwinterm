@@ -483,6 +483,27 @@ internal partial class Program
         return true;
     }
 
+    /// <summary>Sets a session's custom name, or clears it when <paramref name="name"/> is null. The
+    /// sidebar rename box (CommitRename in Program.Chrome.cs) and session.rename both write through
+    /// here so an empty commit and <c>rename --clear</c> cannot drift apart.</summary>
+    private void ApplySessionName(Ses ses, string? name)
+    {
+        if (name is null)
+        {
+            // A clear has to put BOTH fields back, because a rename wrote both: dropping only
+            // CustomName would leave the row showing the name through Ses.Name, which is the field
+            // DisplayName falls back to. The ordinal is not stored anywhere — CreateSession reads
+            // ws.Sessions.Count + 1 once — so it is recomputed from where the session sits now. That
+            // can differ from the number it was born with, and matches what the sidebar shows, which
+            // is the useful answer rather than the historical one.
+            int ordinal;
+            lock (_workspaces) ordinal = ses.Ws.Sessions.IndexOf(ses) + 1;
+            ses.CustomName = null;
+            ses.Name = $"session {Math.Max(1, ordinal)}";
+        }
+        else { ses.Name = name; ses.CustomName = name; }   // CustomName drives the title bar
+    }
+
     // session.rename (#287). Resolution is session.context's (FindSesForTarget: exact pane, exact
     // session, pane prefix, session prefix / name; a split pane's id or a scratch or overlay cover id
     // lands on the session it belongs to, the window-level quick terminal on nothing) — and the reply
@@ -508,20 +529,7 @@ internal partial class Program
         {
             var ses = FindSesForTarget(target);
             if (ses is null) return ISessionHost.RefusePrefix + SessionNames.NoSession;
-            if (name is null)
-            {
-                // A clear has to put BOTH fields back, because a rename wrote both: dropping only
-                // CustomName would leave the row showing the name through Ses.Name, which is the field
-                // DisplayName falls back to. The ordinal is not stored anywhere — CreateSession reads
-                // ws.Sessions.Count + 1 once — so it is recomputed from where the session sits now. That
-                // can differ from the number it was born with, and matches what the sidebar shows, which
-                // is the useful answer rather than the historical one.
-                int ordinal;
-                lock (_workspaces) ordinal = ses.Ws.Sessions.IndexOf(ses) + 1;
-                ses.CustomName = null;
-                ses.Name = $"session {Math.Max(1, ordinal)}";
-            }
-            else { ses.Name = name; ses.CustomName = name; }   // CustomName drives the title bar
+            ApplySessionName(ses, name);
             RequestRedraw(); SaveState();
             return SessionNames.Reply(ses.Id, ses.CustomName);
         });

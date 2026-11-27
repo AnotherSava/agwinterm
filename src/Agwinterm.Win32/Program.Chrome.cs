@@ -444,10 +444,12 @@ internal partial class Program
         var sb = new StringBuilder(256);
         GetWindowTextW(h, sb, 256);
         string name = sb.ToString().Trim();
-        if (name.Length > 0)
+        // An empty commit clears a session's custom name, as `session rename --clear` does; for a
+        // workspace or the window there is no default name to fall back to, so it stays a no-op.
+        if (item is Ses s) ApplySessionName(s, name.Length > 0 ? name : null);
+        else if (name.Length > 0)
         {
-            if (item is Ses s) { s.Name = name; s.CustomName = name; } // CustomName drives the title bar
-            else if (item is Workspace w) w.Name = name;
+            if (item is Workspace w) w.Name = name;
             else if (ReferenceEquals(item, WindowRenameMarker)) RenameThisWindow(name);   // File ▸ Rename Window…
         }
         DestroyEditWindow(h);
