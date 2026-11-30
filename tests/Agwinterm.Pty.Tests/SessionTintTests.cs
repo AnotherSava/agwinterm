@@ -160,16 +160,17 @@ public class SessionTintTests
     }
 
     [Fact]
-    public void BadColor_IsRefusedBeforeTheTargetIsResolved()
+    public void DashboardProbe_IsRefusedAsAColour_NotAsAnUnknownCommand()
     {
         var (server, _) = New();
 
-        // The dashboard's agwinterm capability probe sends colour "-" and reads a colour refusal as
-        // "the verb exists"; a session refusal here would read as neither answer.
-        string reply = server.Dispatch("{\"cmd\":\"session.tint\",\"target\":\"nope\",\"args\":{\"tint\":\"-\"}}");
+        // The tauri-dashboard's capability probe, verbatim: it reads any refusal not starting with
+        // "unknown command" as "this build has session.tint", and must change nothing.
+        string reply = server.Dispatch("{\"cmd\":\"session.tint\",\"args\":{\"tint\":\"-\"}}");
 
         Assert.False(Ok(reply));
         Assert.Equal(SessionTints.UnknownColor, Error(reply));
+        Assert.False(TreeSession(server).TryGetProperty("tint", out _));
     }
 
     [Theory]
