@@ -30,6 +30,10 @@ has been offered.
 3. **`session tint` has no `tests/integration/win32-control.ps1` case** — the suite says so outright.
    CONTRIBUTING wants one for a control-API change, and the pwsh suite has never been run on this
    machine.
+4. **The tauri-dashboard probes for the verb**, sending `session.tint` with colour `-` and no
+   target. It reads any refusal as "the verb exists", except one starting with `unknown command`.
+   An upstream version has to keep `-` invalid and keep Dispatch's `unknown command` prefix, or
+   the dashboard misreads the build.
 
 ## Also unoffered: the minimized-creation fix, which is item 4 of #332
 
