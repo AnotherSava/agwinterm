@@ -159,6 +159,19 @@ public class SessionTintTests
         Assert.Equal(SessionTints.NoSession, Error(reply));
     }
 
+    [Fact]
+    public void BadColor_IsRefusedBeforeTheTargetIsResolved()
+    {
+        var (server, _) = New();
+
+        // The dashboard's agwinterm capability probe sends colour "-" and reads a colour refusal as
+        // "the verb exists"; a session refusal here would read as neither answer.
+        string reply = server.Dispatch("{\"cmd\":\"session.tint\",\"target\":\"nope\",\"args\":{\"tint\":\"-\"}}");
+
+        Assert.False(Ok(reply));
+        Assert.Equal(SessionTints.UnknownColor, Error(reply));
+    }
+
     [Theory]
     [InlineData("#1e90ff", "#1e90ff")]
     [InlineData("1e90ff", "#1e90ff")]   // the # is optional

@@ -825,6 +825,9 @@ public sealed class ControlServer : IDisposable
 
     private static string HandleSessionTint(ISessionHost host, string? target, JsonElement args)
     {
+        // The colour is refused before the target is resolved: the tauri-dashboard's capability probe
+        // sends colour "-" and tells a build with this verb by the colour refusal, and one without it
+        // by Dispatch's "unknown command" prefix. Keep both.
         string? raw = GetString(args, SessionTints.Key) ?? GetString(args, "color") ?? GetString(args, "colour");
         if (raw is null || raw.Length == 0) return Err(SessionTints.UnknownColor);
         if (SessionTints.NormalizeColor(raw) is not { } color) return Err(SessionTints.UnknownColor);
