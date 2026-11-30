@@ -1,0 +1,11 @@
+{
+  "leftovers": {
+    "rules": [
+      {
+        "image": "Agwinterm.Win32.exe",
+        "action": "keep",
+        "show": false
+      }
+    ]
+  }
+}
